@@ -37,7 +37,13 @@ export async function createTask(input: TaskInput): Promise<Task> {
   return data;
 }
 
-export async function updateTask(taskId: number, input: Partial<TaskInput>): Promise<Task> {
+type TaskUpdate = Partial<Omit<TaskInput, 'description' | 'due_date'>> & {
+  description?: string | null;
+  due_date?: string | null;
+  completed?: false;
+};
+
+export async function updateTask(taskId: number, input: TaskUpdate): Promise<Task> {
   const { data } = await apiClient.put<Task>(`/api/tasks/${taskId}`, input);
   return data;
 }

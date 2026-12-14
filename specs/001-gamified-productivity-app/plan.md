@@ -10,7 +10,7 @@ Construir una aplicación web de productividad personal con autenticación segur
 
 ## Contexto técnico
 
-**Lenguaje/runtime**: TypeScript 5.x / Node.js 24.16.0 (Node.js 20+ como mínimo compatible del proyecto).  
+**Lenguaje/runtime**: TypeScript 5.x / Node.js 24.16.0 como referencia. Los rangos efectivos deben respetar las dependencias nativas, jsdom y las herramientas de análisis.
 **Dependencias principales**: Express, SQLite mediante `better-sqlite3`, React 18+, Vite, Zod, Vitest y Supertest para integración HTTP.  
 **Persistencia**: SQLite local, relacional y sin servidor aparte.  
 **Pruebas**: Vitest para pruebas unitarias e integración; Supertest para endpoints.  
@@ -75,6 +75,8 @@ frontend/
 **Decisión de estructura**: mantener la opción 2, aplicación web con paquetes independientes `backend/` y `frontend/`, y reutilizar los manifiestos y configuraciones existentes. No recrear las carpetas ya presentes.
 
 ## Puertas de calidad posteriores al diseño
+
+La revisión correctiva reutiliza el contrato PUT y los componentes de progreso en React. Se verifican primero los casos de regresión en Vitest, luego la persistencia y el ancho de pantalla en Chrome. Se comprueban ESLint, compilación y pruebas en los dos paquetes, con la cobertura V8 del dominio.
 
 - **Trazabilidad**: cada requisito funcional se cubre con historias, contratos y tareas identificables.
 - **Test-first**: cada conjunto de tareas de historia inicia con pruebas para sus reglas y casos de aceptación.

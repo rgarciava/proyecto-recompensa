@@ -4,6 +4,7 @@ import { createAuthRouter } from './api/auth';
 import { createTaskRouter } from './api/tasks';
 import { createGamificationRouter } from './api/gamification';
 import { createStatisticsRouter } from './api/statistics';
+import { workspace } from './api/workspace';
 
 export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
   if (error && typeof error === 'object' && 'status' in error && error.status === 400) {
@@ -27,6 +28,9 @@ export function createApp(db?: SqliteDatabase) {
   });
   app.use(express.json({ limit: '100kb' }));
   if (db) {
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tasks'").get()) {
+      app.use('/api/workspace', workspace(db));
+    }
     app.use('/api/auth', createAuthRouter(db));
     app.use('/api/tasks', createTaskRouter(db));
     app.use('/api', createGamificationRouter(db));

@@ -4,12 +4,12 @@ Aplicación web gamificada de productividad personal para estudiantes y personas
 
 ## Estado
 
-La especificación funcional está aprobada y la implementación está en curso. El desarrollo se realiza por fases, con pruebas test-first y verificación de cobertura de dominio.
+La especificación funcional está aprobada. Las cuatro historias están implementadas y se verifican con pruebas de regresión, análisis estático y cobertura de dominio.
 
-## Funcionalidades previstas
+## Funcionalidades
 
 - Registro, inicio de sesión y datos personales protegidos.
-- Gestión de tareas con categoría, prioridad y fecha de vencimiento.
+- Gestión de tareas con categoría, prioridad, fecha de vencimiento opcional y reapertura.
 - Recompensa inicial de 50 puntos por tarea completada, concedida una sola vez y registrada para auditoría.
 - Nivel calculado mediante `floor(total_points / 500) + 1`.
 - Insignias concedidas automáticamente al cumplir hitos definidos, incluido `LEVEL_FIVE` a los 2.000 puntos.

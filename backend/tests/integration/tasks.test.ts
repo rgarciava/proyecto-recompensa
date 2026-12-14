@@ -60,6 +60,19 @@ describe('task management API', () => {
     expect(response.body).toMatchObject({ title: 'Finish essay', completed: false, completed_at: null });
   });
 
+  it('preserves omitted fields and persists explicit null values on edit', async () => {
+    const task = insertTask(db, { userId, title: 'Essay', category: 'Study', priority: 'High',
+      description: 'Draft', dueDate: '2026-12-18T12:00:00Z' });
+    const app = createApp(db);
+    const auth = { Authorization: `Bearer ${token}` };
+    const path = `/api/tasks/${task.id}`;
+    const edit = await request(app).put(path).set(auth).send({ description: null }).expect(200);
+    expect(edit.body).toMatchObject({ description: null, due_date: task.dueDate });
+    await request(app).put(path).set(auth).send({ due_date: null }).expect(200);
+    const saved = await request(app).get('/api/tasks').set(auth).expect(200);
+    expect(saved.body[0]).toMatchObject({ title: 'Essay', description: null, due_date: null });
+  });
+
   it('validates task input and rejects unauthenticated access', async () => {
     const app = createApp(db);
     const invalid = await request(app)

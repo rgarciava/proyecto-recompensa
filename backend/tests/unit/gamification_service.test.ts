@@ -87,6 +87,16 @@ describe('gamification service', () => {
     expect(listUserBadges(db, userId).map((badge) => badge.code)).toContain('FIVE_TASKS_DAY');
   });
 
+  it('grants the five extended milestones once at their thresholds', () => {
+    const earned: Record<string, number> = {};
+    for (let i = 1; i <= 100; i++) {
+      const task = insertTask(db, { userId, title: 'Tema ' + i, category: 'Estudio', priority: 'Low' });
+      const result = completeTask(db, userId, task.id, 'UTC', new Date(Date.UTC(2026, 0, i)).toISOString());
+      for (const badge of result.newBadges) earned[badge.code] = i;
+    }
+    expect(earned).toMatchObject({ STREAK: 3, STUDY: 10, UNSTOPPABLE: 25, MASTER: 90, CENTURY: 100 });
+  });
+
   it('does not complete a task that belongs to another user', () => {
     const task = insertTask(db, { userId: otherUserId, title: 'Private task', category: 'Personal', priority: 'Low' });
 

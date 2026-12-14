@@ -1,4 +1,5 @@
 import type { SqliteDatabase } from '../database/db';
+import { streaks } from './streaks';
 import { findBadgeByCode, insertUserBadge, listBadgeDefinitions, listUserBadges, type BadgeRecord } from '../models/badge';
 import { mapTaskRow, type TaskRecord } from '../models/task';
 import { findRewardByTaskId, insertReward, type RewardRecord } from '../models/reward';
@@ -77,8 +78,19 @@ function evaluateBadges(db: SqliteDatabase, userId: number, timezone: string, ea
   if (progress.totalPoints >= 2000 && grantBadge(db, userId, 'LEVEL_FIVE', earnedAt)) newlyEarned.push('LEVEL_FIVE');
 
   const targetDate = getLocalDate(earnedAt, timezone);
-  const rewards = db.prepare('SELECT earned_at FROM rewards WHERE user_id = ?').all(userId) as Array<{ earned_at: string }>;
-  const tasksOnLocalDate = rewards.filter((reward) => getLocalDate(reward.earned_at, timezone) === targetDate).length;
+  const rewards = db.prepare('SELECT earned_at, category FROM rewards JOIN tasks ON tasks.id = rewards.task_id WHERE rewards.user_id = ?').all(userId) as Array<{ earned_at: string; category: string }>;
+  const days = rewards.map((reward) => getLocalDate(reward.earned_at, timezone));
+  const tasksOnLocalDate = days.filter(day => day === targetDate).length;
+  const milestones = {
+    STREAK: streaks(days, targetDate).best >= 3,
+    STUDY: rewards.filter(r => /^(estudio|study)$/i.test(r.category.trim())).length >= 10,
+    UNSTOPPABLE: rewards.length >= 25,
+    MASTER: progress.currentLevel >= 10,
+    CENTURY: rewards.length >= 100,
+  };
+  for (const [code, reached] of Object.entries(milestones)) {
+    if (reached && grantBadge(db, userId, code, earnedAt)) newlyEarned.push(code);
+  }
   if (tasksOnLocalDate >= 5 && grantBadge(db, userId, 'FIVE_TASKS_DAY', earnedAt)) newlyEarned.push('FIVE_TASKS_DAY');
   return newlyEarned;
 }

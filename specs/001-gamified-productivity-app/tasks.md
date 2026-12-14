@@ -90,6 +90,14 @@ description: "Lista de tareas para implementar la aplicación gamificada de prod
 - [x] T033 Mantener la suite unitaria y de integración Vitest/Supertest en `backend/tests/unit/` y `backend/tests/integration/`; comprobar umbrales V8 de 80 % en líneas, funciones, declaraciones y ramas de dominio.
 - [x] T034 Ejecutar los escenarios de validación de extremo a extremo descritos en `specs/001-gamified-productivity-app/quickstart.md` mediante pruebas integrales de API y de interfaz.
 
+## Revisión correctiva
+
+- [x] T035 [US2] Probar la eliminación de descripción y vencimiento desde el formulario y por HTTP. Distinguir campos omitidos y vacíos.
+- [x] T036 [US2] [US3] Probar y habilitar la reapertura sin puntos adicionales desde la lista.
+- [x] T037 [US3] Probar el perfil actualizado, sus insignias y el manejo de error de carga.
+- [x] T038 [US2] Comprobar que las acciones de la lista caben a 320 píxeles y corregir el desbordamiento.
+- [x] T039 Alinear entorno, ejemplo y guías con las dependencias. Ejecutar análisis estático, pruebas y compilación en ambos paquetes.
+
 ## Dependencias y orden de ejecución
 
 ### Dependencias de fases

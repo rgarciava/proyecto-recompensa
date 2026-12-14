@@ -1,11 +1,9 @@
 import type { Request, Response, NextFunction } from 'express';
 import { verifyAuthToken } from '../services/auth_utils';
 
-declare global {
-  namespace Express {
-    interface Request {
-      userId?: number;
-    }
+declare module 'express-serve-static-core' {
+  interface Request {
+    userId?: number;
   }
 }
 

@@ -47,7 +47,7 @@ Todos requieren `Authorization: Bearer <token>`.
 
 ### Actualizar tarea
 - **Endpoint**: `PUT /api/tasks/:id`
-- **Cuerpo**: campos de tarea a actualizar (parcial).
+- **Cuerpo**: campos de tarea a actualizar (parcial). Omitir un campo conserva su valor. Enviar `null` en `description` o `due_date` borra ese dato. Enviar `completed: false` reabre la tarea sin afectar su recompensa. Para completarla se utiliza la acción POST de finalización.
 - **Respuesta (200 OK)**: objeto de tarea actualizado.
 
 ### Eliminar tarea
