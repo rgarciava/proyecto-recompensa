@@ -10,7 +10,7 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input { font: inherit; }
 a { color: #3157c8; }
-a:focus-visible, button:focus-visible, input:focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid #f0aa28;
   outline-offset: 3px;
 }
@@ -59,12 +59,14 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .form-actions { display: flex; gap: 10px; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 8px; }
 .task-filters { align-items: end; padding: 18px; margin: 20px 0; border: 1px solid #e2e7f0; border-radius: 14px; background: #fff; }
 .task-filters button { min-height: 42px; }
-.task-list { display: grid; gap: 12px; padding: 0; list-style: none; }
+.task-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; list-style: none; overflow-wrap: anywhere; }
 .task-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 18px; border: 1px solid #e2e7f0; border-radius: 12px; background: #fff; }
 .task-card h3 { margin: 0 0 8px; }
 .task-card p { margin: 6px 0; }
 .task-meta { display: flex; flex-wrap: wrap; gap: 12px; color: #606a7d; }
-.task-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.task-actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; flex-shrink: 0; }
+.task-actions button { white-space: nowrap; }
+.welcome-card { overflow-wrap: anywhere; }
 .task-actions .button-secondary { color: #3157c8; background: #e9efff; }
 .task-actions .button-danger { background: #9f2f36; }
 .overdue-badge { color: #9f2f36; }

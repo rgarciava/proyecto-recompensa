@@ -1,12 +1,35 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { fetchProfile, type UserProfile } from './services/gamification';
+import GamificationWidget from './components/GamificationWidget';
+import BadgeList from './components/BadgeList';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import TaskDashboard from './pages/TaskDashboard';
 import StatisticsPage from './pages/StatisticsPage';
 
-function ProtectedArea() {
+function ProfileProgress() {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetchProfile()
+      .then((data) => { if (active) setProfile(data); })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, []);
+  if (failed) return <p role="alert">No se pudo cargar tu perfil. Vuelve a intentarlo.</p>;
+  if (!profile) return <p role="status">Cargando perfil…</p>;
+  return (
+    <>
+      <GamificationWidget totalPoints={profile.total_points} currentLevel={profile.current_level} />
+      <BadgeList badges={profile.badges} />
+    </>
+  );
+}
+
+function ProtectedArea({ showProfile = false }: { showProfile?: boolean }) {
   const { user, logout } = useAuth();
   return (
     <main className="dashboard">
@@ -19,10 +42,18 @@ function ProtectedArea() {
           <button type="button" className="button-secondary" onClick={logout}>Cerrar sesión</button>
         </nav>
       </header>
-      <section className="welcome-card" aria-labelledby="welcome-title">
-        <h1 id="welcome-title">Hola, {user?.username}</h1>
-        <p>Organiza tus tareas y reconoce cada avance.</p>
-      </section>
+      {showProfile ? (
+        <>
+          <h1>Mi perfil</h1>
+          <p>{user?.username}</p>
+          <ProfileProgress />
+        </>
+      ) : (
+        <section className="welcome-card" aria-labelledby="welcome-title">
+          <h1 id="welcome-title">Hola, {user?.username}</h1>
+          <p>Organiza tus tareas y reconoce cada avance.</p>
+        </section>
+      )}
     </main>
   );
 }
@@ -42,7 +73,7 @@ export default function App() {
           <Route path="/" element={<RequireAuth><ProtectedArea /></RequireAuth>} />
           <Route path="/tasks" element={<RequireAuth><TaskDashboard /></RequireAuth>} />
           <Route path="/statistics" element={<RequireAuth><StatisticsPage /></RequireAuth>} />
-          <Route path="/profile" element={<RequireAuth><ProtectedArea /></RequireAuth>} />
+          <Route path="/profile" element={<RequireAuth><ProtectedArea showProfile /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

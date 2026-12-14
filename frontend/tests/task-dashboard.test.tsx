@@ -77,8 +77,34 @@ describe('task dashboard', () => {
       description: undefined,
       category: 'Study',
       priority: 'Medium',
-      due_date: expect.stringContaining('2030-01-16'),
+      due_date: new Date('2030-01-15T23:59:59').toISOString(),
     }));
+  });
+
+  it('explicitly clears optional fields when an edit removes their values', async () => {
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Study calculus' }));
+    fireEvent.change(screen.getByLabelText('Descripción'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Fecha de vencimiento'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await screen.findByText('La tarea se actualizó.');
+    expect(updateTask).toHaveBeenCalledWith(3, expect.objectContaining({ description: null, due_date: null }));
+  });
+
+  it('reopens a task and reports zero new points on the next completion', async () => {
+    const done = { ...overdueTask, completed: true, completed_at: '2026-12-14T12:00:00Z' };
+    vi.mocked(fetchTasks).mockResolvedValueOnce([done]).mockResolvedValueOnce([overdueTask]).mockResolvedValueOnce([done]);
+    vi.mocked(completeTask).mockResolvedValueOnce({
+      task: done, points_awarded: 0,
+      reward: { id: 1, user_id: 7, task_id: done.id, points: 50, earned_at: done.completed_at },
+      user: { total_points: 50, current_level: 1 }, new_badges: [],
+    });
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reabrir Study calculus' }));
+    expect(updateTask).toHaveBeenCalledWith(3, { completed: false });
+    fireEvent.click(await screen.findByRole('button', { name: 'Completar Study calculus' }));
+    expect(await screen.findByText(/no recibiste puntos nuevos/)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Reabrir Study calculus' })).toBeTruthy();
   });
 
   it('filters tasks by category and priority', async () => {

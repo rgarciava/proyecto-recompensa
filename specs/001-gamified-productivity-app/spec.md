@@ -63,6 +63,13 @@ Las personas usuarias consultan estadísticas diarias y semanales de tareas pend
 1. **Dada** una persona autenticada con historial de tareas, **cuando** abre el seguimiento del progreso, **entonces** se muestran visualmente estadísticas diarias y semanales de tareas completadas y pendientes.
 2. **Dadas** tareas completadas durante una semana, **cuando** se consultan estadísticas semanales, **entonces** se resumen los puntos otorgados en esa semana y la tasa de productividad calculada como `completed / (completed + pending) × 100`; si no hay tareas en el denominador, la tasa es 0 %.
 
+## Criterios de regresión de la revisión del 14 de diciembre de 2026
+
+- **US2, FR-003 y FR-004**. Al editar una tarea, borrar su descripción o fecha y guardar, el campo sigue vacío tras recargar. Los campos omitidos en una actualización parcial conservan su valor.
+- **US2 y US3, FR-005 a FR-007**. Una tarea completada puede reabrirse desde la lista. Se conserva la recompensa. Al completarla de nuevo se informa de que no hay puntos adicionales.
+- **US3, FR-008 y FR-009**. Mi perfil muestra los puntos, el nivel y las insignias actuales de la cuenta autenticada, incluso tras cambiar el progreso sin volver a iniciar sesión.
+- **Usabilidad de US2**. Con un ancho de 320 píxeles CSS se puede acceder a todas las acciones de una tarea sin desplazarse horizontalmente.
+
 ## Casos límite
 
 - Si se registra un correo ya utilizado, el sistema muestra un error de validación claro.

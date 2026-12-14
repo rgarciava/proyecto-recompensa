@@ -74,14 +74,19 @@ export default function TaskDashboard() {
     }
   }
 
-  async function handleComplete(task: Task) {
+  async function handleToggle(task: Task) {
     setError('');
     setMessage('');
     try {
-      const result = await completeTaskWithReward(task.id);
-      setMessage(result.points_awarded > 0
-        ? `Ganaste ${result.points_awarded} puntos.`
-        : 'Esta tarea ya tenía recompensa; no recibiste puntos nuevos.');
+      if (task.completed) {
+        await updateTask(task.id, { completed: false });
+        setMessage('La tarea volvió a pendientes. Conservas los puntos obtenidos.');
+      } else {
+        const result = await completeTaskWithReward(task.id);
+        setMessage(result.points_awarded > 0
+          ? `Ganaste ${result.points_awarded} puntos.`
+          : 'Esta tarea ya tenía recompensa; no recibiste puntos nuevos.');
+      }
       await Promise.all([loadTasks(activeFilters), refreshProfile()]);
     } catch (cause) {
       setError(getErrorMessage(cause));
@@ -122,7 +127,11 @@ export default function TaskDashboard() {
 
     try {
       if (editingTask) {
-        await updateTask(editingTask.id, input);
+        await updateTask(editingTask.id, {
+          ...input,
+          description: input.description ?? null,
+          due_date: dueDate === dateForInput(editingTask.due_date) ? editingTask.due_date : input.due_date ?? null,
+        });
         setMessage('La tarea se actualizó.');
       } else {
         await createTask(input);
@@ -212,7 +221,7 @@ export default function TaskDashboard() {
 
       {error && <p role="alert" className="form-error">{error}</p>}
       {message && <p role="status">{message}</p>}
-      {loading ? <p role="status">Cargando tareas…</p> : <TaskList tasks={tasks} onEdit={beginEdit} onDelete={handleDelete} onComplete={handleComplete} />}
+      {loading ? <p role="status">Cargando tareas…</p> : <TaskList tasks={tasks} onEdit={beginEdit} onDelete={handleDelete} onToggle={handleToggle} />}
     </main>
   );
 }
