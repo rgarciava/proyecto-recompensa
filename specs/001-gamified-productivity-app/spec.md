@@ -1,114 +1,115 @@
-# Feature Specification: Gamified Personal Productivity App
+# Especificación de funcionalidad: Aplicación gamificada de productividad personal
 
-**Feature Branch**: `001-gamified-productivity-app`
+**Rama de funcionalidad**: `001-gamified-productivity-app`  
+**Creada**: 2026-12-12  
+**Estado**: Approved  
+**Entrada**: «Desarrollar una aplicación web gamificada de productividad personal para estudiantes y personas que quieran mejorar su organización. Debe incluir gestión de usuarios y tareas, clasificación de tareas, puntos, niveles, insignias y seguimiento del progreso».
 
-**Created**: 2026-12-12
+## Resumen
 
-**Status**: Draft
+La aplicación web permitirá a estudiantes y personas usuarias organizar tareas personales y recibir recompensas deterministas. Cada tarea podrá otorgar 50 puntos una sola vez; las recompensas se registrarán para auditoría y estadísticas. Los niveles se calculan con `floor(total_points / 500) + 1`, y las insignias se conceden automáticamente al cumplir hitos definidos.
 
-**Input**: User description: "Develop a gamified personal productivity web application for students and people who want to improve their personal organization. The application must include user management, task management, task classification, points system, level system, virtual badges, and progress tracking."
+## Escenarios de usuario y pruebas
 
-## User Scenarios & Testing *(mandatory)*
+### Historia de usuario 1: cuenta y autenticación (Prioridad: P1)
 
-### User Story 1 - User Account & Authentication (Priority: P1)
+Las personas usuarias pueden registrar una cuenta, iniciar sesión de forma segura y acceder a su perfil y datos personales.
 
-Users can register a new account, securely log in, and access their personal profile and data.
+**Motivo de prioridad**: es la base de todas las funciones personalizadas (tareas, puntos, niveles e insignias).
 
-**Why this priority**: Fundamental foundation for all personalized features (tasks, points, levels, badges).
+**Prueba independiente**: registrar una persona nueva, cerrar sesión, volver a iniciar sesión y verificar el acceso al perfil.
 
-**Independent Test**: Can be fully tested by registering a new user, logging out, logging back in, and verifying profile access.
+**Criterios de aceptación**:
+1. **Dado** que una persona visitante está en la página de registro, **cuando** proporciona nombre de usuario, correo electrónico y contraseña válidos, **entonces** se crea la cuenta y se inicia su sesión.
+2. **Dado** que una persona registrada está en la página de inicio de sesión, **cuando** proporciona credenciales correctas, **entonces** se autentica y se redirige a su panel personal.
+3. **Dado** que no hay una sesión autenticada, **cuando** se intenta acceder a páginas protegidas de perfil o tareas, **entonces** se redirige a la página de inicio de sesión.
 
-**Acceptance Scenarios**:
-1. **Given** a visitor on the registration page, **When** they provide valid credentials (username, email, secure password), **Then** an account is created and they are logged in.
-2. **Given** a registered user on the login page, **When** they enter correct credentials, **Then** they are authenticated and redirected to their personal dashboard.
-3. **Given** an unauthenticated user, **When** they attempt to access protected profile or task pages, **Then** they are redirected to the login page.
+### Historia de usuario 2: gestión y clasificación de tareas (Prioridad: P2)
 
----
+Las personas usuarias pueden crear, consultar, editar, eliminar y organizar tareas personales por categoría, prioridad y fecha de vencimiento.
 
-### User Story 2 - Task Management & Classification (Priority: P2)
+**Motivo de prioridad**: proporciona la utilidad de productividad central que impulsa el uso y la gamificación.
 
-Users can create, view, edit, delete, and organize personal tasks by category, priority, and due date.
+**Prueba independiente**: crear tareas con categorías, prioridades y fechas; editarlas, filtrarlas, ordenarlas y eliminarlas.
 
-**Why this priority**: Core productivity utility that drives user engagement and gamification mechanics.
+**Criterios de aceptación**:
+1. **Dado** que una persona autenticada está en el panel de tareas, **cuando** crea una tarea con título, categoría, prioridad (Low/Medium/High) y fecha de vencimiento, **entonces** la tarea aparece en su lista.
+2. **Dada** una tarea existente, **cuando** la persona edita sus detalles o cambia su estado, **entonces** los cambios se reflejan inmediatamente.
+3. **Dadas** varias tareas con diferentes categorías y prioridades, **cuando** se aplican filtros de categoría o prioridad, **entonces** solo se muestran las tareas coincidentes.
 
-**Independent Test**: Can be fully tested by creating tasks with categories, priorities, and due dates, editing them, filtering/sorting them, and deleting them.
+### Historia de usuario 3: puntos, niveles e insignias (Prioridad: P3)
 
-**Acceptance Scenarios**:
-1. **Given** an authenticated user on the task dashboard, **When** they create a new task with title, category, priority (Low/Medium/High), and due date, **Then** the task appears in their task list.
-2. **Given** an existing task, **When** the user edits its details or changes its status, **Then** the updates are reflected immediately.
-3. **Given** multiple tasks with various categories and priorities, **When** the user applies category or priority filters, **Then** only matching tasks are displayed.
+Las personas usuarias reciben puntos al completar tareas, avanzan de nivel según sus puntos acumulados y desbloquean insignias virtuales al alcanzar hitos.
 
----
+**Motivo de prioridad**: añade la capa de gamificación que incentiva la finalización de tareas y el compromiso sostenido.
 
-### User Story 3 - Points, Levels, and Badges Gamification (Priority: P3)
+**Prueba independiente**: completar tareas y verificar acumulación idempotente de puntos, avance de nivel, registro auditable de recompensas y desbloqueo de insignias.
 
-Users earn points upon completing tasks, advance through levels based on total points, and unlock virtual badges upon reaching milestones.
+**Criterios de aceptación**:
+1. **Dada** una tarea incompleta sin recompensa previa, **cuando** se completa por primera vez, **entonces** se crea exactamente una recompensa de 50 puntos asociada a la persona y la tarea, se actualiza el total de puntos y no se duplica al repetir la solicitud ni al alternar el estado.
+2. **Dado** que los puntos acumulados alcanzan un umbral (por ejemplo, cada 500 puntos), **cuando** se cruza dicho umbral, **entonces** el nivel se calcula como `floor(total_points / 500) + 1`.
+3. **Dada** una persona que alcanza un hito definido (por ejemplo, «Primera tarea completada» o «5 tareas en un día»), **cuando** se cumple la condición, **entonces** se otorga automáticamente la insignia correspondiente y se muestra en su perfil.
+4. **Dada** una persona con recompensas registradas, **cuando** consulta estadísticas por período, **entonces** los puntos se calculan a partir de las recompensas cuya fecha `earned_at` pertenece al período.
 
-**Why this priority**: Adds the core gamification layer that incentivizes task completion and long-term engagement.
+### Historia de usuario 4: seguimiento y estadísticas (Prioridad: P4)
 
-**Independent Test**: Can be fully tested by completing tasks, verifying points accumulation, level progression, and badge unlocks.
+Las personas usuarias consultan estadísticas diarias y semanales de tareas pendientes y completadas, puntos obtenidos y progreso general.
 
-**Acceptance Scenarios**:
-1. **Given** a task marked as incomplete, **When** the user marks it as complete for the first time, **Then** points are awarded to the user profile and prevented from being duplicated upon repeated completion toggles.
-2. **Given** accumulated user points reaching a threshold (e.g., every 500 points per level), **When** the threshold is crossed, **Then** the user's level increases accordingly.
-3. **Given** a user achieving a predefined milestone (e.g., "First Task Completed" or "5 Tasks in a Day"), **When** the milestone condition is met, **Then** the corresponding virtual badge is unlocked and displayed in their profile.
+**Motivo de prioridad**: proporciona retroalimentación motivadora y visual sobre el progreso.
 
----
+**Prueba independiente**: completar tareas en distintos días y verificar resúmenes diarios/semanales.
 
-### User Story 4 - Progress Tracking & Statistics (Priority: P4)
+**Criterios de aceptación**:
+1. **Dada** una persona autenticada con historial de tareas, **cuando** abre el seguimiento del progreso, **entonces** se muestran visualmente estadísticas diarias y semanales de tareas completadas y pendientes.
+2. **Dadas** tareas completadas durante una semana, **cuando** se consultan estadísticas semanales, **entonces** se resumen los puntos otorgados en esa semana y la tasa de productividad calculada como `completed / (completed + pending) × 100`; si no hay tareas en el denominador, la tasa es 0 %.
 
-Users view daily and weekly statistics showing pending and completed tasks, point gains, and overall productivity progress.
+## Casos límite
 
-**Why this priority**: Provides motivational feedback loops and visual progress tracking for users.
+- Si se registra un correo ya utilizado, el sistema muestra un error de validación claro.
+- Alternar una tarea completada a incompleta y completarla nuevamente no revoca la recompensa previa ni otorga puntos duplicados.
+- Si vence la fecha de una tarea incompleta, se destaca como atrasada en la lista.
+- Las fechas y horas se interpretan y presentan en la zona horaria local del navegador; los registros persistidos usan marcas de tiempo normalizadas para poder filtrar períodos de forma consistente.
+- Si se repite o concurre una solicitud de finalización, se devuelve el estado actual de la tarea y se indica cero puntos nuevos cuando la recompensa ya existe.
+- Una recompensa solo puede asociarse a una tarea de la misma persona propietaria; cualquier inconsistencia se rechaza sin actualizar el total de puntos.
 
-**Independent Test**: Can be fully tested by completing tasks over daily/weekly cycles and verifying statistical summaries and progress charts.
+## Requisitos
 
-**Acceptance Scenarios**:
-1. **Given** an authenticated user with historical task data, **When** they view the progress tracking page, **Then** daily and weekly completed vs. pending task statistics are displayed visually.
-2. **Given** tasks completed across a week, **When** viewing weekly statistics, **Then** total points earned and overall productivity rate are summarized.
+### Requisitos funcionales
 
----
+- **FR-001**: el sistema DEBE permitir el registro con correo electrónico único y contraseña segura.
+- **FR-002**: el sistema DEBE autenticar a las personas registradas y mantener acceso de sesión seguro.
+- **FR-003**: el sistema DEBE permitir que las personas autenticadas creen, consulten, actualicen y eliminen sus tareas.
+- **FR-004**: el sistema DEBE permitir clasificar tareas por categoría, prioridad (Low, Medium, High) y fecha de vencimiento.
+- **FR-005**: el sistema DEBE otorgar inicialmente 50 puntos cuando una tarea se completa por primera vez.
+- **FR-006**: el sistema DEBE impedir más de una recompensa por tarea, incluso tras alternar estados, reintentos o solicitudes concurrentes.
+- **FR-007**: el sistema DEBE conservar cada recompensa en un registro independiente que incluya como mínimo `id`, `user_id`, `task_id`, `points` y `earned_at`, y DEBE actualizar la recompensa y el total de puntos de forma atómica.
+- **FR-008**: el sistema DEBE calcular el nivel como `floor(total_points / 500) + 1`.
+- **FR-009**: el sistema DEBE otorgar automáticamente insignias predefinidas cuando se cumplan sus hitos.
+- **FR-010**: el sistema DEBE mostrar estadísticas diarias y semanales que incluyan tareas completadas, pendientes y resúmenes de puntos calculados con el registro de recompensas.
 
-### Edge Cases
+### Entidades clave
 
-- What happens when a user tries to register with an email already in use? The system displays a clear validation error message.
-- How does the system handle task completion toggling? Toggling completion off and back on does not award duplicate points for the same task instance.
-- What happens when a due date passes without completion? The task is highlighted as overdue in the task list.
-- How are timezone differences handled? Dates and times default to the user's local browser timezone.
+- **User**: cuenta con perfil, puntos acumulados, nivel y credenciales de autenticación.
+- **Task**: elemento de productividad con título, descripción, categoría, prioridad, vencimiento y estado.
+- **Reward**: registro auditable de puntos otorgados a una persona por completar una tarea, único por tarea.
+- **Badge**: definición de insignia y registro de hito obtenido por una persona.
+- **StatisticSummary**: agregado diario o semanal de finalización de tareas y puntos.
 
-## Requirements *(mandatory)*
+## Criterios de éxito
 
-### Functional Requirements
+### Resultados medibles
 
-- **FR-001**: System MUST allow users to register with a unique email and secure password.
-- **FR-002**: System MUST authenticate registered users and maintain secure session access.
-- **FR-003**: System MUST allow authenticated users to create, read, update, and delete tasks.
-- **FR-004**: System MUST allow users to classify tasks by category, priority (Low, Medium, High), and due date.
-- **FR-005**: System MUST award points to the user profile when a task is successfully completed for the first time.
-- **FR-006**: System MUST prevent duplicate point awards for toggling the same task completion state multiple times.
-- **FR-007**: System MUST calculate and assign user levels based on accumulated points using a clear progressive rule.
-- **FR-008**: System MUST unlock and award predefined virtual badges when specific milestone goals are achieved.
-- **FR-009**: System MUST display daily and weekly progress statistics including completed tasks, pending tasks, and point summaries.
+- **SC-001**: las personas pueden registrarse e iniciar sesión en menos de 30 segundos.
+- **SC-002**: crear o completar una tarea actualiza el estado del panel y, cuando corresponde, los puntos en menos de 500 ms de respuesta de interfaz.
+- **SC-003**: el 95 % de las personas completa los flujos principales de creación y finalización de tareas en su primer intento sin errores.
+- **SC-004**: las estadísticas diarias y semanales agregan con precisión el 100 % de las tareas completadas y recompensas obtenidas dentro del período.
+- **SC-005**: ninguna secuencia de reintentos o solicitudes concurrentes por una tarea produce más de un registro de recompensa.
 
-### Key Entities
+## Supuestos
 
-- **User**: Represents a registered account with profile details, accumulated points, current level, and authentication credentials.
-- **Task**: Represents an individual productivity item with a title, description, category, priority, due date, and completion status.
-- **Badge**: Represents an achievement definition and user-earned milestone unlock record.
-- **StatisticSummary**: Represents aggregated daily/weekly task completion metrics and point totals for progress tracking.
-
-## Success Criteria *(mandatory)*
-
-### Measurable Outcomes
-
-- **SC-001**: Users can register and log in to their account in under 30 seconds.
-- **SC-002**: Task creation and completion actions update user points and dashboard status instantly (under 500ms UI response).
-- **SC-003**: 95% of users successfully complete core task creation and completion flows on their first attempt without errors.
-- **SC-004**: Daily and weekly progress statistics accurately aggregate 100% of completed tasks and earned points.
-
-## Assumptions
-
-- Users have stable internet connectivity and modern web browsers.
-- Native mobile applications, external calendar integrations, AI recommendations, social interaction features, real-money purchases, and medical diagnosis/treatment features are strictly out of scope for v1.
-- Standard email/password authentication with secure hashing is sufficient for v1 user management.
-- Level progression formula is fixed at 500 points per level (e.g., Level = floor(Points / 500) + 1).
+- Las personas disponen de conexión estable y navegadores web modernos.
+- Las aplicaciones móviles nativas, calendarios externos, recomendaciones de IA, funciones sociales, compras con dinero real y funciones médicas quedan fuera del alcance de la versión 1.
+- La autenticación de correo y contraseña con hash seguro es suficiente para la primera versión.
+- El nivel progresa con una regla fija de 500 puntos por nivel: `floor(total_points / 500) + 1`.
+- El valor inicial de recompensa es 50 puntos por tarea completada una sola vez.
+- Se mantienen los hitos de insignias definidos en `research.md`: 1 tarea, 5 tareas en un día y nivel 5 (2.000 puntos, según la fórmula de nivel aprobada).

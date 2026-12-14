@@ -1,0 +1,124 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import TaskDashboard from '../src/pages/TaskDashboard';
+import { createTask, deleteTask, fetchTasks, updateTask } from '../src/services/task';
+import { completeTask, fetchProfile } from '../src/services/gamification';
+import type { Task } from '../src/services/task';
+
+const overdueTask: Task = {
+  id: 3,
+  title: 'Study calculus',
+  description: 'Chapter four',
+  category: 'Study',
+  priority: 'High',
+  due_date: '2020-01-01T23:59:59.000Z',
+  completed: false,
+  completed_at: null,
+};
+
+function renderDashboard() {
+  return render(<MemoryRouter><TaskDashboard /></MemoryRouter>);
+}
+
+vi.mock('../src/services/task', () => ({
+  createTask: vi.fn(),
+  deleteTask: vi.fn(),
+  fetchTasks: vi.fn(),
+  updateTask: vi.fn(),
+}));
+
+vi.mock('../src/services/gamification', () => ({
+  completeTask: vi.fn(),
+  fetchProfile: vi.fn(),
+}));
+
+describe('task dashboard', () => {
+  beforeEach(() => {
+    vi.mocked(fetchTasks).mockResolvedValue([overdueTask]);
+    vi.mocked(createTask).mockResolvedValue(overdueTask);
+    vi.mocked(updateTask).mockResolvedValue({ ...overdueTask, title: 'Updated task' });
+    vi.mocked(deleteTask).mockResolvedValue(undefined);
+    vi.mocked(completeTask).mockResolvedValue({
+      task: { id: overdueTask.id, completed: true, completed_at: '2026-12-14T10:00:00Z' },
+      points_awarded: 50,
+      reward: { id: 1, user_id: 7, task_id: overdueTask.id, points: 50, earned_at: '2026-12-14T10:00:00Z' },
+      user: { total_points: 50, current_level: 1 },
+      new_badges: [],
+    });
+    vi.mocked(fetchProfile).mockResolvedValue({
+      id: 7,
+      username: 'student_pro',
+      email: 'student@example.com',
+      total_points: 0,
+      current_level: 1,
+      badges: [],
+    });
+  });
+
+  it('loads tasks and clearly identifies an overdue task', async () => {
+    renderDashboard();
+
+    expect(await screen.findByRole('heading', { name: 'Study calculus' })).toBeTruthy();
+    expect(screen.getByText('Atrasada')).toBeTruthy();
+  });
+
+  it('creates a task with its classification and due date', async () => {
+    renderDashboard();
+    await screen.findByRole('heading', { name: 'Study calculus' });
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Read a chapter' } });
+    fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'Study' } });
+    fireEvent.change(screen.getByLabelText('Prioridad'), { target: { value: 'Medium' } });
+    fireEvent.change(screen.getByLabelText('Fecha de vencimiento'), { target: { value: '2030-01-15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
+
+    await waitFor(() => expect(createTask).toHaveBeenCalledWith({
+      title: 'Read a chapter',
+      description: undefined,
+      category: 'Study',
+      priority: 'Medium',
+      due_date: expect.stringContaining('2030-01-16'),
+    }));
+  });
+
+  it('filters tasks by category and priority', async () => {
+    renderDashboard();
+    await screen.findByRole('heading', { name: 'Study calculus' });
+    fireEvent.change(screen.getByLabelText('Filtrar por categoría'), { target: { value: 'Study' } });
+    fireEvent.change(screen.getByLabelText('Filtrar por prioridad'), { target: { value: 'High' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+
+    await waitFor(() => expect(fetchTasks).toHaveBeenLastCalledWith({ category: 'Study', priority: 'High' }));
+  });
+
+  it('edits and deletes a task using accessible controls', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderDashboard();
+    await screen.findByRole('heading', { name: 'Study calculus' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Study calculus' }));
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Revised calculus work' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(updateTask).toHaveBeenCalledWith(3, expect.objectContaining({ title: 'Revised calculus work' })));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar Study calculus' }));
+    await waitFor(() => expect(deleteTask).toHaveBeenCalledWith(3));
+  });
+
+  it('completes a task through the reward action and refreshes progress', async () => {
+    vi.mocked(fetchProfile)
+      .mockResolvedValueOnce({ id: 7, username: 'student_pro', email: 'student@example.com', total_points: 0, current_level: 1, badges: [] })
+      .mockResolvedValueOnce({ id: 7, username: 'student_pro', email: 'student@example.com', total_points: 50, current_level: 1, badges: [] });
+    vi.mocked(fetchTasks)
+      .mockResolvedValueOnce([overdueTask])
+      .mockResolvedValueOnce([{ ...overdueTask, completed: true, completed_at: '2026-12-14T10:00:00Z' }]);
+    renderDashboard();
+    await screen.findByRole('heading', { name: 'Study calculus' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Completar Study calculus' }));
+
+    await waitFor(() => expect(completeTask).toHaveBeenCalledWith(3));
+    expect(await screen.findByText('Ganaste 50 puntos.')).toBeTruthy();
+    expect(await screen.findByText('50 puntos')).toBeTruthy();
+  });
+});

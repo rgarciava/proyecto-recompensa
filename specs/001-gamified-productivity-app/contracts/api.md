@@ -1,166 +1,97 @@
-# API Contracts: Gamified Personal Productivity App
+# Contratos de API: aplicación gamificada de productividad personal
 
-**Feature**: Gamified Personal Productivity App (`001-gamified-productivity-app`)
+**Funcionalidad**: Aplicación gamificada de productividad personal (`001-gamified-productivity-app`)
 
-## Authentication Endpoints
+Los nombres de campos, valores enumerados, endpoints y propiedades del contrato se mantienen en inglés para coincidir con la nomenclatura técnica del código.
 
-### Register User
+## Endpoints de autenticación
+
+### Registrar usuario
 - **Endpoint**: `POST /api/auth/register`
-- **Request Body**:
+- **Cuerpo de solicitud**:
   ```json
-  {
-    "username": "student_pro",
-    "email": "student@example.com",
-    "password": "securePassword123"
-  }
+  { "username": "student_pro", "email": "student@example.com", "password": "securePassword123" }
   ```
-- **Response (201 Created)**:
+- **Respuesta (201 Created)**:
   ```json
   {
     "token": "jwt_token_string",
-    "user": {
-      "id": 1,
-      "username": "student_pro",
-      "email": "student@example.com",
-      "total_points": 0,
-      "current_level": 1
-    }
+    "user": { "id": 1, "username": "student_pro", "email": "student@example.com", "total_points": 0, "current_level": 1 }
   }
   ```
 
-### Login User
+### Iniciar sesión
 - **Endpoint**: `POST /api/auth/login`
-- **Request Body**:
+- **Cuerpo de solicitud**:
   ```json
-  {
-    "email": "student@example.com",
-    "password": "securePassword123"
-  }
+  { "email": "student@example.com", "password": "securePassword123" }
   ```
-- **Response (200 OK)**:
-  ```json
-  {
-    "token": "jwt_token_string",
-    "user": {
-      "id": 1,
-      "username": "student_pro",
-      "email": "student@example.com",
-      "total_points": 50,
-      "current_level": 1
-    }
-  }
-  ```
+- **Respuesta (200 OK)**: mismo formato de registro, con el total y nivel actuales.
 
----
+## Endpoints de gestión de tareas
 
-## Task Management Endpoints
+Todos requieren `Authorization: Bearer <token>`.
 
-### Get Tasks
+### Consultar tareas
 - **Endpoint**: `GET /api/tasks`
-- **Headers**: `Authorization: Bearer <token>`
-- **Query Parameters**: `category` (optional), `priority` (optional), `completed` (optional)
-- **Response (200 OK)**:
+- **Parámetros de consulta**: `category`, `priority` y `completed` (opcionales).
+- **Respuesta (200 OK)**:
   ```json
-  [
-    {
-      "id": 1,
-      "title": "Study Calculus",
-      "description": "Chapter 4 limits and derivatives",
-      "category": "Study",
-      "priority": "High",
-      "due_date": "2026-12-15T23:59:59Z",
-      "completed": false,
-      "completed_at": null
-    }
-  ]
+  [{ "id": 1, "title": "Study Calculus", "description": "Chapter 4 limits and derivatives", "category": "Study", "priority": "High", "due_date": "2026-12-15T23:59:59Z", "completed": false, "completed_at": null }]
   ```
 
-### Create Task
+### Crear tarea
 - **Endpoint**: `POST /api/tasks`
-- **Headers**: `Authorization: Bearer <token>`
-- **Request Body**:
-  ```json
-  {
-    "title": "Study Calculus",
-    "description": "Chapter 4 limits and derivatives",
-    "category": "Study",
-    "priority": "High",
-    "due_date": "2026-12-15T23:59:59Z"
-  }
-  ```
-- **Response (201 Created)**: Task object.
+- **Cuerpo**: `title`, `description` (opcional), `category`, `priority` (`Low`, `Medium`, `High`) y `due_date` (opcional).
+- **Respuesta (201 Created)**: objeto de tarea.
 
-### Update Task
+### Actualizar tarea
 - **Endpoint**: `PUT /api/tasks/:id`
-- **Headers**: `Authorization: Bearer <token>`
-- **Request Body**: Partial task update fields.
-- **Response (200 OK)**: Updated task object.
+- **Cuerpo**: campos de tarea a actualizar (parcial).
+- **Respuesta (200 OK)**: objeto de tarea actualizado.
 
-### Delete Task
+### Eliminar tarea
 - **Endpoint**: `DELETE /api/tasks/:id`
-- **Headers**: `Authorization: Bearer <token>`
-- **Response (204 No Content)**
+- **Respuesta (204 No Content)**. Si la tarea tiene recompensa, se conserva el registro auditable y se aplica la política de retención definida en el modelo de datos.
 
-### Complete Task (Gamified Action)
+## Endpoints de gamificación y estadísticas
+
+### Completar tarea (acción gamificada)
 - **Endpoint**: `POST /api/tasks/:id/complete`
-- **Headers**: `Authorization: Bearer <token>`
-- **Response (200 OK)**:
+- **Autenticación**: `Authorization: Bearer <token>`.
+- **Parámetro de consulta**: `timezone` es un identificador IANA requerido (por ejemplo `America/Lima`) para evaluar hitos diarios en la fecha local de la persona usuaria.
+- **Respuesta (200 OK)**: devuelve `points_awarded: 50` si se concedió una recompensa nueva y `points_awarded: 0` si la tarea ya fue recompensada. La operación es idempotente.
   ```json
   {
-    "task": { /* updated task object with completed: true */ },
+    "task": { "id": 1, "completed": true, "completed_at": "2026-12-12T10:00:00Z" },
     "points_awarded": 50,
-    "user": {
-      "total_points": 150,
-      "current_level": 1
-    },
-    "new_badges": [
-      {
-        "code": "FIRST_TASK",
-        "name": "First Step",
-        "description": "Completed your first task!"
-      }
-    ]
+    "reward": { "id": 10, "user_id": 1, "task_id": 1, "points": 50, "earned_at": "2026-12-12T10:00:00Z" },
+    "user": { "total_points": 150, "current_level": 1 },
+    "new_badges": [{ "code": "FIRST_TASK", "name": "Primer paso", "description": "Completaste tu primera tarea.", "earned_at": "2026-12-12T10:00:00Z" }]
   }
   ```
+  Si ya existe la recompensa, `points_awarded` es `0` y `reward` contiene el registro ya existente; no se vuelve a modificar el total ni se duplica una insignia.
 
----
-
-## Gamification & Statistics Endpoints
-
-### Get User Profile & Badges
+### Consultar perfil e insignias
 - **Endpoint**: `GET /api/user/profile`
-- **Headers**: `Authorization: Bearer <token>`
-- **Response (200 OK)**:
+- **Respuesta (200 OK)**:
   ```json
-  {
-    "id": 1,
-    "username": "student_pro",
-    "email": "student@example.com",
-    "total_points": 150,
-    "current_level": 1,
-    "badges": [
-      {
-        "code": "FIRST_TASK",
-        "name": "First Step",
-        "earned_at": "2026-12-12T10:00:00Z"
-      }
-    ]
-  }
+  { "id": 1, "username": "student_pro", "email": "student@example.com", "total_points": 150, "current_level": 1, "badges": [{ "code": "FIRST_TASK", "name": "First Step", "earned_at": "2026-12-12T10:00:00Z" }] }
   ```
 
-### Get Progress Statistics
+### Consultar estadísticas de progreso
 - **Endpoint**: `GET /api/statistics`
-- **Headers**: `Authorization: Bearer <token>`
-- **Query Parameters**: `period` (`daily` or `weekly`)
-- **Response (200 OK)**:
+- **Parámetros de consulta**: `period` (`daily` o `weekly`) y `timezone` (identificador IANA requerido, por ejemplo `America/Lima`). Los límites del período se calculan en esa zona horaria y el servidor los convierte a intervalos UTC para consultar. La semana comienza el domingo y termina el sábado, de acuerdo con el intervalo del ejemplo de respuesta.
+- **Respuesta (200 OK)**:
   ```json
-  {
-    "period": "weekly",
-    "date_start": "2026-12-06",
-    "date_end": "2026-12-12",
-    "total_tasks_completed": 5,
-    "total_tasks_pending": 2,
-    "points_earned": 250,
-    "completion_rate": 71.4
-  }
+  { "period": "weekly", "date_start": "2026-12-06", "date_end": "2026-12-12", "total_tasks_completed": 5, "total_tasks_pending": 2, "points_earned": 250, "completion_rate": 71.4 }
   ```
+  `points_earned` es la suma de `Reward.points` donde `earned_at` pertenece al período, no una inferencia del estado actual de las tareas. `completion_rate` es `total_tasks_completed / (total_tasks_completed + total_tasks_pending) × 100`; si el denominador es cero, se devuelve `0`.
+
+## Errores y autorización
+
+- Las solicitudes con entrada inválida responden con `400 Bad Request` y un error legible sin datos sensibles.
+- Credenciales inválidas responden con `401 Unauthorized`; una sesión ausente o inválida también responde con `401 Unauthorized`.
+- Un recurso ajeno o inexistente responde con `404 Not Found` para no revelar recursos de otra persona.
+- El correo duplicado responde con `409 Conflict` y un mensaje de validación claro.
+- Ninguna respuesta incluye contraseñas, hashes, trazas de pila ni secretos.

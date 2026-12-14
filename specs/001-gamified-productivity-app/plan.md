@@ -1,58 +1,55 @@
-# Implementation Plan: Gamified Personal Productivity App
+# Plan de implementación: aplicación gamificada de productividad personal
 
-**Branch**: `001-gamified-productivity-app` | **Date**: 2026-12-12 | **Spec**: [specs/001-gamified-productivity-app/spec.md](spec.md)
+**Rama**: `001-gamified-productivity-app` | **Fecha**: 2026-12-14 | **Especificación**: [specs/001-gamified-productivity-app/spec.md](spec.md)
 
-**Input**: Feature specification from `specs/001-gamified-productivity-app/spec.md`
+**Entrada**: documentos de diseño de `specs/001-gamified-productivity-app/`.
 
-## Summary
+## Resumen
 
-Build a gamified personal productivity web application for students and individuals featuring secure user management, task management with categorization and prioritization, a robust gamification engine (points, levels, virtual badges with strict duplicate prevention), and daily/weekly progress statistics tracking.
+Construir una aplicación web de productividad personal con autenticación segura, gestión de tareas, recompensas auditables de 50 puntos otorgadas una sola vez por tarea, niveles deterministas, insignias automáticas y estadísticas diarias/semanales.
 
-## Technical Context
+## Contexto técnico
 
-**Language/Version**: TypeScript 5.x / Node.js 20+
+**Lenguaje/runtime**: TypeScript 5.x / Node.js 24.16.0 (Node.js 20+ como mínimo compatible del proyecto).  
+**Dependencias principales**: Express, SQLite mediante `better-sqlite3`, React 18+, Vite, Zod, Vitest y Supertest para integración HTTP.  
+**Persistencia**: SQLite local, relacional y sin servidor aparte.  
+**Pruebas**: Vitest para pruebas unitarias e integración; Supertest para endpoints.  
+**Plataforma**: API en Node.js y navegadores web modernos.  
+**Tipo de proyecto**: aplicación web con paquetes separados `backend/` y `frontend/`.  
+**Objetivos de rendimiento**: respuesta API/interfaz inferior a 500 ms; reflejo inmediato de puntos y nivel.  
+**Restricciones**: recompensas únicas por tarea, hash seguro de contraseñas, aislamiento de autorización por usuario, cobertura mínima de dominio de 80 %.  
+**Escala**: uso personal local para evaluación académica.
 
-**Primary Dependencies**: Express.js, SQLite (better-sqlite3), React 18+ (frontend), Vitest / Supertest (testing)
+### Compatibilidad de `better-sqlite3`
 
-**Storage**: SQLite (embedded, zero-config relational database)
+El runtime observado es Node.js 24.16.0 y npm 11.13.0. Se verificó `better-sqlite3@13.2.0` en Windows x64: instalación, apertura de SQLite 3.54.1, transacciones, consultas y suite de pruebas. npm 11.13.0 administra la instalación, pero no define el ABI del addon. Otros sistemas operativos y arquitecturas deben validar la disponibilidad de binarios o la compilación local; cualquier incompatibilidad real se documentará antes de proponer alternativas al stack aprobado.
 
-**Testing**: Vitest for unit and integration testing, Supertest for API endpoint verification
+## Revisión de la Constitución
 
-**Target Platform**: Node.js backend runtime / Modern web browsers
+*Puerta: verificar al inicio y después del diseño.*
 
-**Project Type**: Web application (Backend API + Frontend SPA)
+1. **Especificación primero y trazabilidad**: APROBADO. Toda implementación deriva de la especificación aprobada y conserva referencias.
+2. **Calidad primero con pruebas**: APROBADO. Pruebas test-first por historia, Vitest/Supertest y umbral de 80 % medido por líneas, funciones, declaraciones y ramas en módulos de dominio.
+3. **Modularidad y aislamiento del dominio**: APROBADO. Separación de autenticación, tareas, gamificación y estadísticas.
+4. **Integridad de recompensas**: APROBADO. Restricción única por tarea, transacción atómica, registro de auditoría y nivel determinista.
+5. **Simplicidad y código limpio**: APROBADO. Stack existente y arquitectura proporcional al alcance.
 
-**Performance Goals**: Sub-500ms API and UI response times; instant point/level state reflection
+## Estructura del proyecto
 
-**Constraints**: Strict duplicate point prevention, secure password hashing, authorization isolation per user, minimum 80% test coverage on core domain logic
-
-**Scale/Scope**: Single-user personal productivity system designed for local execution and academic evaluation
-
-## Constitution Check
-
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-1. **Specification-First & Traceability**: PASSED. All features trace directly to `spec.md`.
-2. **Test-First Quality & High Coverage**: PASSED. Automated testing with Vitest/Supertest targeting 80%+ domain coverage.
-3. **Modularity & Domain Isolation**: PASSED. Clear architectural separation: Users/Auth, Task Management, Gamification Engine, Progress Tracking.
-4. **Gamification Integrity & Deterministic Reward Verification**: PASSED. Idempotent task completion ensuring zero duplicate point awards and deterministic level formulas.
-5. **Simplicity, Predictability & Clean Code**: PASSED. Right-sized architecture (Node.js + Express + SQLite + React) adhering to KISS and YAGNI.
-
-## Project Structure
-
-### Documentation (this feature)
+### Documentación de esta funcionalidad
 
 ```text
 specs/001-gamified-productivity-app/
-├── plan.md              # This file
-├── research.md          # Phase 0 output
-├── data-model.md        # Phase 1 output
-├── quickstart.md        # Phase 1 output
-├── contracts/           # Phase 1 output (api.md)
-└── tasks.md             # Phase 2 output (created by /speckit.tasks)
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/api.md
+├── tasks.md
+└── checklists/requirements.md
 ```
 
-### Source Code (repository root)
+### Código fuente (raíz del repositorio)
 
 ```text
 backend/
@@ -60,6 +57,7 @@ backend/
 │   ├── models/
 │   ├── services/
 │   ├── api/
+│   ├── middleware/
 │   └── database/
 └── tests/
     ├── unit/
@@ -69,8 +67,18 @@ frontend/
 ├── src/
 │   ├── components/
 │   ├── pages/
+│   ├── context/
 │   └── services/
 └── tests/
 ```
 
-**Structure Decision**: Selected Option 2 (Web application with decoupled `backend/` and `frontend/` packages) to ensure strict modular domain isolation between API/business logic and UI components.
+**Decisión de estructura**: mantener la opción 2, aplicación web con paquetes independientes `backend/` y `frontend/`, y reutilizar los manifiestos y configuraciones existentes. No recrear las carpetas ya presentes.
+
+## Puertas de calidad posteriores al diseño
+
+- **Trazabilidad**: cada requisito funcional se cubre con historias, contratos y tareas identificables.
+- **Test-first**: cada conjunto de tareas de historia inicia con pruebas para sus reglas y casos de aceptación.
+- **Cobertura**: Vitest con proveedor V8 debe fallar si cualquier métrica configurada para dominio queda bajo 80 %.
+- **Seguridad y privacidad**: probar propiedad del recurso, sesiones, validación Zod, no exposición de datos sensibles y errores seguros.
+- **Usabilidad y accesibilidad**: incluir navegación por teclado, foco visible, etiquetas y mensajes comprensibles como requisitos de interfaz.
+- **Integridad de datos**: probar transacciones, claves foráneas, recompensa única y persistencia de recompensas al cambiar/eliminar tareas.

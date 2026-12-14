@@ -1,94 +1,94 @@
 <!--
-Sync Impact Report:
-- Version change: 2.0.0 -> 3.0.0
-- List of modified principles:
-  * III. Modularity & Domain Isolation -> Expanded to explicitly define core domain modules: Users & Authentication, Task Management (CRUD, categories, priorities, due dates), Gamification Engine (points, levels, virtual badges), and Progress Tracking (daily/weekly statistics).
-  * IV. Data Consistency & Reward Verification -> Replaced with IV. Gamification Integrity & Deterministic Reward Verification: ensures points, levels, and badges depend on explicit business rules, and strictly prevents duplicate point awards for the same completed task.
-- Added sections:
-  * Explicit definition of core functional scope (productivity web app for students/individuals) and clear out-of-scope boundaries (native mobile app, external calendar integrations, AI recommendations, social interaction, real-purchase store, ADHD diagnosis/treatment).
-  * Explicit quality standards for Usability and Accessibility.
-  * Explicit security, authentication, authorization, and data privacy constraints.
-- Modified sections:
-  * Quality Standards & Security Constraints: Added authentication, authorization, data privacy, input validation, duplicate task completion prevention, usability, accessibility, and right-sized architecture.
-  * Development Workflow & Quality Gates: Retained specification-driven development, automated gates, individual code reviews (self-reviews), and regression prevention.
-  * Governance: Updated for v3.0.0 individual developer ownership and semester/academic evolution.
-- Follow-up TODOs: None
+Informe de impacto de sincronización:
+- Versión: 3.0.0 -> 3.1.0 (ampliación compatible de principios de calidad y trazabilidad).
+- Principios modificados:
+  * II. Calidad primero con pruebas: se explicita el orden test-first y la medición del 80 %.
+  * IV. Integridad de gamificación: se exige un registro independiente de recompensas único por tarea.
+- Secciones añadidas: ninguna.
+- Secciones eliminadas: ninguna.
+- Pendientes: ninguno.
 -->
 
-# Proyecto Recompensa Constitution
+# Constitución del Proyecto Recompensa
 
-## Core Principles
+## Principios fundamentales
 
-### I. Specification-First & Traceability (NON-NEGOTIABLE)
-Every capability, user journey, and domain feature MUST originate from an approved specification artifact (`.specify/`) defining user stories, acceptance criteria, and boundary conditions before implementation begins. Direct code additions without a corresponding specification are forbidden. All implementations, tests, and documentation MUST remain bi-directionally traceable to their governing specification.
-*Rationale*: Guarantees requirement clarity, avoids scope creep, and ensures that software quality objectives remain measurable and verifiable throughout the software lifecycle.
+### I. Especificación primero y trazabilidad (NO NEGOCIABLE)
+Toda capacidad, recorrido de usuario y funcionalidad de dominio DEBE originarse en un artefacto de especificación aprobado (`.specify/`) que defina historias de usuario, criterios de aceptación y límites antes de iniciar su implementación. Se prohíben los cambios de código sin una especificación correspondiente. La implementación, las pruebas y la documentación DEBEN mantener trazabilidad bidireccional con su especificación rectora.
 
-### II. Test-First Quality & High Coverage (NON-NEGOTIABLE)
-Automated testing is non-negotiable and MUST follow a Test-Driven Development (TDD) or test-first approach. Unit and integration tests MUST be created alongside or prior to business logic implementation. All critical business operations (user authentication, task lifecycle, point calculation, level progression, badge unlocking, and statistics aggregation) MUST achieve comprehensive test coverage (minimum 80% coverage on core domain logic) with regression test suites.
-*Rationale*: In a gamified productivity application, errors in task status updates, point accumulation, or level thresholds directly undermine user trust and system motivation.
+*Justificación*: garantiza claridad de requisitos, evita ampliar el alcance sin control y mantiene medibles los objetivos de calidad durante el ciclo de vida.
 
-### III. Modularity & Domain Isolation
-The system architecture MUST enforce modularity and clear separation of concerns across core domain boundaries:
-1. **Users & Authentication**: Account creation, secure login, and session/authorization management.
-2. **Task Management**: CRUD operations, category and priority classification, and due date assignment.
-3. **Gamification Engine**: Point calculation rules, level progression curves, and virtual badge unlocking conditions.
-4. **Progress Tracking**: Aggregation and calculation of daily and weekly productivity statistics.
-Core domain logic and business rules MUST remain decoupled from infrastructure concerns, delivery mechanisms (web interface, API), and persistence details.
-*Rationale*: Enhances system maintainability, supports isolated unit testing of business rules, and facilitates local testing and maintenance by an individual developer.
+### II. Calidad primero con pruebas y alta cobertura (NO NEGOCIABLE)
+Las pruebas automatizadas son obligatorias y DEBEN seguir un enfoque de desarrollo guiado por pruebas (TDD) o test-first. Las pruebas unitarias y de integración DEBEN escribirse antes o junto con la lógica de negocio, nunca aplazarse como una fase final. Las operaciones críticas (autenticación, ciclo de vida de tareas, cálculo de puntos, progresión de niveles, desbloqueo de insignias y agregación de estadísticas) DEBEN contar con pruebas de regresión y alcanzar al menos 80 % de cobertura en la lógica de dominio. La cobertura se medirá con Vitest y su proveedor V8, limitada a los módulos de dominio incluidos en la configuración de cobertura, y se verificará con un umbral mínimo de 80 % para líneas, funciones, declaraciones y ramas.
 
-### IV. Gamification Integrity & Deterministic Reward Verification
-The gamification mechanics (points, levels, and badges) MUST be simple, consistent, and fully deterministic. State changes affecting user progression MUST be validated against explicit business rules:
-- **Duplicate Prevention**: A completed task MUST strictly prevent duplicate point awards or reward triggers through unique task completion tracking and idempotent operations.
-- **Verifiable Rules**: Level thresholds and badge unlocking criteria MUST rely on explicit, testable formulas without hidden side effects or stochastic anomalies.
-Every progression event MUST record timestamp, event type, and delta values for auditability.
-*Rationale*: Guarantees fairness, predictability, and integrity in user motivation and progress tracking.
+*Justificación*: errores en estados de tareas, puntos o niveles perjudican la confianza y motivación de las personas usuarias.
 
-### V. Simplicity, Predictability & Clean Code
-Adhere strictly to YAGNI (You Aren't Gonna Need It) and KISS (Keep It Simple, Stupid). Public APIs, domain interfaces, and error responses MUST be explicit, deterministic, and self-documenting. Premature optimization, complex design patterns, or unnecessary architectural layers without direct requirement backing are strictly prohibited. The architecture MUST remain simple and proportional to an individually developed university project.
-*Rationale*: Simplicity minimizes defect density and cognitive load, enabling efficient, high-quality solo development.
+### III. Modularidad y aislamiento del dominio
+La arquitectura DEBE separar con claridad los dominios principales:
+1. **Usuarios y autenticación**: registro de cuentas, inicio de sesión seguro y gestión de sesiones/autorización.
+2. **Gestión de tareas**: operaciones CRUD, categorías, prioridades y fechas de vencimiento.
+3. **Motor de gamificación**: reglas de puntos, progresión de niveles e insignias virtuales.
+4. **Seguimiento del progreso**: agregación de estadísticas diarias y semanales.
 
-## Scope Boundaries
+La lógica del dominio y las reglas de negocio DEBEN permanecer desacopladas de infraestructura, mecanismos de entrega (interfaz web y API) y detalles de persistencia.
 
-### In-Scope Functional Capabilities
-- User registration and secure login.
-- Task CRUD (creation, editing, deletion, querying).
-- Activity classification by category and priority.
-- Due date assignment and management.
-- Points system for completed tasks.
-- Level progression system based on accumulated points.
-- Virtual badge unlocking upon reaching defined objectives.
-- Daily and weekly progress statistics.
+*Justificación*: facilita el mantenimiento y las pruebas aisladas, y permite que una sola persona desarrolle y mantenga el proyecto.
 
-### Explicitly Out-of-Scope
-- Native mobile application.
-- External calendar integrations.
-- Artificial intelligence for activity recommendations.
-- Social interaction features (sharing, leaderboards, peer networking).
-- Reward store with real-world purchases or transactions.
-- Clinical diagnosis or treatment of attention disorders.
+### IV. Integridad de gamificación y verificación determinista de recompensas
+La gamificación (puntos, niveles e insignias) DEBE ser simple, consistente y determinista. Todo cambio de progreso DEBE validarse con reglas de negocio explícitas:
+- **Prevención de duplicados**: cada tarea completada puede generar como máximo un registro de recompensa. La unicidad de `task_id` y una operación idempotente DEBEN impedir otorgamientos repetidos incluso ante solicitudes concurrentes o reintentos.
+- **Registro auditable**: cada recompensa DEBE persistirse de forma independiente con, como mínimo, `id`, `user_id`, `task_id`, `points` y `earned_at`. El otorgamiento y la actualización del total de puntos DEBEN ser atómicos.
+- **Reglas verificables**: el nivel DEBE calcularse como `floor(total_points / 500) + 1`; los hitos de insignias DEBEN ser explícitos y evaluarse automáticamente.
 
-## Quality Standards & Security Constraints
+*Justificación*: garantiza equidad, auditabilidad y resultados predecibles para las personas usuarias.
 
-- **Security, Authentication & Authorization**: All endpoints and data access mechanisms MUST authenticate users and enforce strict authorization boundaries ensuring users can only access and modify their own tasks and profile data. Passwords and sensitive data MUST be handled securely using industry-standard hashing and encryption practices.
-- **Data Privacy**: User personal data and productivity records MUST be kept private and handled in compliance with baseline data protection expectations.
-- **Input Validation**: All data crossing system boundaries MUST be rigorously validated against explicit schemas before processing.
-- **Duplicate Prevention**: Operations for completing tasks or claiming progression points MUST verify task state to guarantee no task can award points more than once.
-- **Usability & Accessibility**: The user interface MUST provide clear feedback, intuitive navigation, readable typography, and accessible design patterns to support students and individuals effectively.
-- **Defensive Error Handling**: Systems MUST fail safely with descriptive domain errors without leaking internal stack traces or exposing sensitive information.
-- **Right-Sized Architecture**: Infrastructure, storage, and runtime choices MUST be lightweight and straightforward to run locally for development, demonstration, and evaluation. Arbitrary enterprise performance benchmarks or heavy clustering are explicitly out of scope, and no unselected frameworks or technologies are artificially imposed.
+### V. Simplicidad, previsibilidad y código limpio
+Se DEBEN aplicar YAGNI y KISS. Las API públicas, interfaces de dominio y respuestas de error DEBEN ser explícitas, deterministas y comprensibles. Se prohíben la optimización prematura, los patrones complejos y las capas arquitectónicas sin respaldo directo en requisitos. La arquitectura DEBE ser proporcional a un proyecto universitario desarrollado individualmente.
 
-## Development Workflow & Quality Gates
+*Justificación*: la simplicidad reduce defectos y carga cognitiva, y permite mantener la calidad con recursos limitados.
 
-- **Specification-Driven Development**: No feature branch or module implementation may begin without an approved specification and implementation plan.
-- **Automated Verification Gates**: All automated test suites, linting, and type checking MUST pass prior to integrating changes.
-- **Individual Code Reviews (Self-Reviews)**: Mandatory peer reviews are not required. Instead, the developer MUST perform structured individual code reviews (self-reviews) against a defined quality checklist prior to finalizing any feature or merging changes into the main branch. The self-review MUST verify adherence to this Constitution, requirement traceability, and the 80% test coverage minimum on domain logic.
-- **Regression Prevention**: Any bug fix MUST be accompanied by an automated regression test verifying that the issue is resolved before closing the task.
+## Límites del alcance
 
-## Governance
+### Capacidades incluidas
+- Registro de usuarios e inicio de sesión seguro.
+- CRUD de tareas (crear, editar, eliminar y consultar).
+- Clasificación por categoría y prioridad.
+- Asignación y gestión de fechas de vencimiento.
+- Otorgamiento de 50 puntos por tarea completada, como valor inicial, una sola vez por tarea.
+- Progresión de niveles según puntos acumulados.
+- Desbloqueo de insignias virtuales al alcanzar objetivos definidos.
+- Estadísticas diarias y semanales del progreso.
 
-This Constitution acts as the supreme technical and architectural authority for Proyecto Recompensa.
-- **Amendment Procedure**: As an individually developed project, amendments to `.specify/memory/constitution.md` may be made by the project author whenever project requirements or academic constraints evolve. All amendments MUST be documented with a clear justification, semantic version bump, and an update to the Sync Impact Report.
-- **Versioning Policy**: Semantic versioning (MAJOR for breaking governance/principle removals or redefinitions; MINOR for additions of new principles or sections; PATCH for wording clarifications and refinements).
-- **Compliance Review**: All design artifacts (`/speckit.plan`), task breakdowns (`/speckit.tasks`), and individual code reviews (self-reviews) MUST actively confirm adherence to these principles.
+### Fuera de alcance explícito
+- Aplicación móvil nativa.
+- Integraciones con calendarios externos.
+- Recomendaciones mediante inteligencia artificial.
+- Funciones sociales (compartir, tablas de clasificación o redes entre pares).
+- Tienda de recompensas con compras o transacciones reales.
+- Diagnóstico o tratamiento clínico de trastornos de atención.
 
-**Version**: 3.0.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
+## Estándares de calidad y restricciones de seguridad
+
+- **Seguridad, autenticación y autorización**: todos los endpoints y mecanismos de acceso a datos DEBEN autenticar a las personas usuarias y aplicar límites de autorización estrictos para que cada quien acceda solo a sus tareas y perfil. Las contraseñas y datos sensibles DEBEN tratarse con hash y cifrado conforme a prácticas reconocidas.
+- **Privacidad de datos**: los datos personales y registros de productividad DEBEN mantenerse privados y manejarse conforme a expectativas básicas de protección de datos.
+- **Validación de entradas**: todos los datos que crucen límites del sistema DEBEN validarse rigurosamente con esquemas explícitos antes de procesarse.
+- **Prevención de duplicados**: las operaciones de finalización DEBEN verificar el estado y la recompensa previa de la tarea para impedir un segundo otorgamiento.
+- **Usabilidad y accesibilidad**: la interfaz DEBE ofrecer comentarios claros, navegación intuitiva, tipografía legible y patrones accesibles para apoyar a estudiantes y otras personas.
+- **Manejo defensivo de errores**: el sistema DEBE fallar de manera segura, con errores de dominio descriptivos, sin filtrar trazas internas ni información sensible.
+- **Arquitectura adecuada al tamaño**: la infraestructura, el almacenamiento y el runtime DEBEN ser ligeros y sencillos de ejecutar localmente. No se imponen métricas empresariales arbitrarias ni clústeres pesados.
+
+## Flujo de desarrollo y puertas de calidad
+
+- **Desarrollo guiado por especificaciones**: no se inicia la implementación de una rama o módulo sin especificación y plan aprobados.
+- **Verificación automatizada**: las pruebas, el lint y la comprobación de tipos DEBEN pasar antes de integrar cambios.
+- **Revisión individual**: no se exige revisión por pares; la persona desarrolladora DEBE realizar una auto-revisión estructurada según una lista de calidad antes de finalizar una funcionalidad. Debe comprobar esta Constitución, la trazabilidad y el mínimo de 80 % de cobertura de dominio.
+- **Prevención de regresiones**: toda corrección de error DEBE incluir una prueba automatizada de regresión antes de cerrar la tarea.
+
+## Gobernanza
+
+Esta Constitución es la autoridad técnica y arquitectónica principal del Proyecto Recompensa.
+- **Enmiendas**: la persona autora puede modificarla cuando evolucionen los requisitos o restricciones académicas. Cada cambio DEBE documentar su justificación, incremento semántico de versión e informe de impacto de sincronización.
+- **Versionado**: MAJOR para eliminar o redefinir principios de forma incompatible; MINOR para añadir principios o secciones, o ampliar materialmente directrices; PATCH para aclaraciones de redacción y ajustes sin cambio semántico.
+- **Revisión de cumplimiento**: los planes (`/speckit.plan`), listas de tareas y auto-revisiones DEBEN comprobar activamente el cumplimiento de esta Constitución.
+
+**Versión**: 3.1.0 | **Ratificada**: 2026-12-12 | **Última enmienda**: 2026-12-14

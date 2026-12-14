@@ -1,145 +1,113 @@
 ---
-description: "Task list for Gamified Personal Productivity App implementation"
+description: "Lista de tareas para implementar la aplicación gamificada de productividad personal"
 ---
 
-# Tasks: Gamified Personal Productivity App
+# Tareas: aplicación gamificada de productividad personal
 
-**Input**: Design documents from `specs/001-gamified-productivity-app/`
+**Entrada**: documentos de diseño de `specs/001-gamified-productivity-app/`  
+**Prerrequisitos**: `plan.md`, `spec.md` aprobado, `research.md`, `data-model.md` y `contracts/`.
 
-**Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
+**Organización**: tareas agrupadas por historia de usuario. Las pruebas de cada historia se desarrollan primero o junto con la lógica correspondiente, no al final.
 
-**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
+## Formato
 
-## Format: `[ID] [P?] [Story] Description with file path`
+`[ID] [P?] [Historia] Descripción con ruta de archivo`
 
-- **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (e.g., [US1], [US2], [US3], [US4])
-- Include exact file paths in descriptions
-
----
-
-## Phase 1: Setup (Shared Infrastructure)
-
-**Purpose**: Project initialization and basic structure for decoupled backend and frontend packages
-
-- [ ] T001 Create project root structure with backend/ and frontend/ directories per implementation plan
-- [ ] T002 Initialize backend Node.js TypeScript project with Express and better-sqlite3 in backend/package.json
-- [ ] T003 [P] Initialize frontend React TypeScript Vite project in frontend/package.json
-- [ ] T004 [P] Configure TypeScript compilation settings in backend/tsconfig.json and frontend/tsconfig.json
-- [ ] T005 [P] Configure Vitest testing framework for backend in backend/vitest.config.ts
+- `[P]`: puede ejecutarse en paralelo sin depender de cambios en los mismos archivos.
+- `[Historia]`: historia de usuario asociada (US1–US4).
+- Se conservan los identificadores T001–T034 para mantener trazabilidad con la lista existente.
 
 ---
 
-## Phase 2: Foundational (Blocking Prerequisites)
+## Fase 1: Preparación (infraestructura compartida)
 
-**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
+**Propósito**: validar y completar la estructura inicial de paquetes backend/frontend sin recrear lo que ya existe.
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+- [x] T001 Revisar la estructura existente y crear solo los directorios faltantes `backend/` y `frontend/` según el plan; conservar archivos existentes.
+- [x] T002 Configurar el proyecto TypeScript/Node.js/Express y dependencias del backend en `backend/package.json`; incluir `better-sqlite3` en una versión estable con soporte Node.js 24, Zod y herramientas de pruebas requeridas.
+- [x] T003 [P] Configurar React, TypeScript y Vite en `frontend/package.json` y los archivos de configuración faltantes, reutilizando los manifiestos existentes.
+- [x] T004 [P] Ajustar la compilación TypeScript en `backend/tsconfig.json` y `frontend/tsconfig.json` sin sustituir configuraciones útiles existentes.
+- [x] T005 [P] Configurar Vitest en `backend/vitest.config.ts` para pruebas unitarias/integración, cobertura V8, inclusión explícita de dominio y umbrales de 80 % para líneas, funciones, declaraciones y ramas.
 
-- [ ] T006 Setup SQLite database connection and initialization script in backend/src/database/db.ts
-- [ ] T007 [P] Implement secure password hashing and JWT token utility helpers in backend/src/services/auth_utils.ts
-- [ ] T008 [P] Implement authentication middleware for verifying JWT tokens in backend/src/middleware/auth.ts
-- [ ] T009 Implement base Express server entry point and error handling middleware in backend/src/index.ts
-- [ ] T010 Setup environment configuration management in backend/.env.example
+## Fase 2: Fundamentos (prerrequisitos bloqueantes)
 
-**Checkpoint**: Foundation ready - user story implementation can now begin in parallel
+**Propósito**: infraestructura común necesaria antes de las historias.
 
----
+- [x] T006 Implementar conexión, claves foráneas, transacciones y esquema/inicialización SQLite en `backend/src/database/db.ts`.
+- [x] T007 [P] Escribir primero pruebas de hash de contraseña y JWT y luego utilidades seguras en `backend/tests/unit/auth_utils.test.ts` y `backend/src/services/auth_utils.ts`.
+- [x] T008 [P] Escribir primero pruebas de autorización de sesión y luego middleware JWT en `backend/tests/unit/auth.test.ts` y `backend/src/middleware/auth.ts`.
+- [x] T009 Implementar el punto de entrada Express y middleware de errores seguros en `backend/src/index.ts`.
+- [x] T010 Configurar variables de entorno documentadas y valores de ejemplo sin secretos en `backend/.env.example`.
 
-## Phase 3: User Story 1 - User Account & Authentication (Priority: P1) 🎯 MVP
+**Punto de control**: base técnica lista; las pruebas de fundamentos acompañan la lógica.
 
-**Goal**: Users can register a new account, securely log in, and access their personal profile and data.
+## Fase 3: Historia 1 — cuenta y autenticación (Prioridad P1)
 
-**Independent Test**: Can be fully tested by registering a new user, logging out, logging back in, and verifying profile access via API and frontend.
+**Objetivo**: registro, inicio de sesión y acceso autenticado al perfil.
 
-### Implementation for User Story 1
+- [x] T011 [P] Crear pruebas de persistencia/validación del usuario y esquema en `backend/tests/unit/user.test.ts`; implementar modelo y tabla en `backend/src/models/user.ts` según `data-model.md`.
+- [x] T012 Crear pruebas unitarias para casos válidos, correo duplicado, hash y credenciales inválidas en `backend/tests/unit/user_service.test.ts`; implementar registro e inicio de sesión en `backend/src/services/user_service.ts`.
+- [x] T013 Crear pruebas de integración HTTP antes o junto a los endpoints en `backend/tests/integration/auth.test.ts`; implementar `POST /api/auth/register` y `POST /api/auth/login` en `backend/src/api/auth.ts` según `contracts/api.md`.
+- [x] T014 [P] Crear cliente de API y contexto de autenticación en `frontend/src/services/auth.ts` y `frontend/src/context/AuthContext.tsx`.
+- [x] T015 Crear páginas accesibles de registro e inicio de sesión en `frontend/src/pages/RegisterPage.tsx` y `frontend/src/pages/LoginPage.tsx`.
 
-- [ ] T011 [P] [US1] Create User model and database table schema in backend/src/models/user.ts citing `data-model.md` fields (`User.id`, `User.username`, `User.email`, `User.password_hash`, `User.total_points`, `User.current_level`, `User.created_at`)
-- [ ] T012 [US1] Implement user registration and login service logic in backend/src/services/user_service.py (or userService.ts) in backend/src/services/user_service.ts
-- [ ] T013 [US1] Implement authentication API endpoints (`POST /api/auth/register`, `POST /api/auth/login`) per `contracts/api.md` in backend/src/api/auth.ts
-- [ ] T014 [P] [US1] Create frontend API client and authentication context in frontend/src/services/auth.ts and frontend/src/context/AuthContext.tsx
-- [ ] T015 [US1] Create frontend registration and login pages in frontend/src/pages/RegisterPage.tsx and frontend/src/pages/LoginPage.tsx
+## Fase 4: Historia 2 — gestión y clasificación de tareas (Prioridad P2)
 
-**Checkpoint**: User Story 1 is fully functional and testable independently
+**Objetivo**: CRUD de tareas propias y filtros.
 
----
+- [x] T016 [P] Crear pruebas de modelo, eliminación lógica y reglas de estado en `backend/tests/unit/task.test.ts`; implementar modelo y tabla en `backend/src/models/task.ts` según `data-model.md`.
+- [x] T017 Crear pruebas unitarias de CRUD, filtros, propiedad y transiciones en `backend/tests/unit/task_service.test.ts`; implementar el servicio en `backend/src/services/task_service.ts`.
+- [x] T018 Crear pruebas de integración HTTP en `backend/tests/integration/tasks.test.ts`; implementar endpoints de tareas en `backend/src/api/tasks.ts` según `contracts/api.md`.
+- [x] T019 [P] Crear servicio frontend de tareas en `frontend/src/services/task.ts`.
+- [x] T020 Crear panel de tareas, formulario y filtros accesibles en `frontend/src/pages/TaskDashboard.tsx` y `frontend/src/components/TaskList.tsx`.
 
-## Phase 4: User Story 2 - Task Management & Classification (Priority: P2)
+## Fase 5: Historia 3 — puntos, niveles e insignias (Prioridad P3)
 
-**Goal**: Users can create, view, edit, delete, and organize personal tasks by category, priority, and due date.
+**Objetivo**: otorgamiento idempotente de recompensas, progresión e hitos automáticos.
 
-**Independent Test**: Can be fully tested by creating tasks with categories, priorities, and due dates, filtering them, editing them, and deleting them.
+- [x] T021 [P] Crear pruebas de modelo y restricciones de unicidad; implementar modelos/tablas `Badge`, `UserBadge` y `Reward` en `backend/src/models/badge.ts` y `backend/src/models/reward.ts`, incluyendo campos de recompensa y `UNIQUE(task_id)`.
+- [x] T022 Crear primero pruebas de transacción, solicitudes duplicadas/concurrentes, 50 puntos únicos, nivel y los tres hitos de insignias en `backend/tests/unit/gamification_service.test.ts`; implementar reglas en `backend/src/services/gamification_service.ts`.
+- [x] T023 Crear pruebas de integración del endpoint de finalización/perfil en `backend/tests/integration/gamification.test.ts`; implementar `POST /api/tasks/:id/complete` y `GET /api/user/profile` en `backend/src/api/gamification.ts` según `contracts/api.md`.
+- [x] T024 [P] Crear presentación de puntos, barra de progreso de nivel e insignias en `frontend/src/components/GamificationWidget.tsx` y `frontend/src/components/BadgeList.tsx`.
+- [x] T025 Integrar la finalización de tareas y retroalimentación de recompensas en `frontend/src/pages/TaskDashboard.tsx`.
 
-### Implementation for User Story 2
+## Fase 6: Historia 4 — estadísticas (Prioridad P4)
 
-- [ ] T016 [P] [US2] Create Task model and database table schema in backend/src/models/task.ts citing `data-model.md` fields (`Task.id`, `Task.user_id`, `Task.title`, `Task.description`, `Task.category`, `Task.priority`, `Task.due_date`, `Task.completed`, `Task.completed_at`, `Task.created_at`)
-- [ ] T017 [US2] Implement task CRUD and filtering service logic in backend/src/services/task_service.ts
-- [ ] T018 [US2] Implement task API endpoints (`GET /api/tasks`, `POST /api/tasks`, `PUT /api/tasks/:id`, `DELETE /api/tasks/:id`) per `contracts/api.md` in backend/src/api/tasks.ts
-- [ ] T019 [P] [US2] Create frontend task management service in frontend/src/services/task.ts
-- [ ] T020 [US2] Create frontend task dashboard, task creation form, and filtering components in frontend/src/pages/TaskDashboard.tsx and frontend/src/components/TaskList.tsx
+**Objetivo**: consultar métricas diarias y semanales con puntos provenientes del registro de recompensas.
 
-**Checkpoint**: User Stories 1 AND 2 work independently
+- [x] T026 Crear primero pruebas de períodos/zona horaria, límites de fechas, conteos, fórmula de tasa y suma de `Reward.earned_at` en `backend/tests/unit/statistics_service.test.ts`; implementar agregación en `backend/src/services/statistics_service.ts`.
+- [x] T027 Crear pruebas de integración HTTP en `backend/tests/integration/statistics.test.ts`; implementar `GET /api/statistics` en `backend/src/api/statistics.ts`.
+- [x] T028 [P] Crear servicio frontend de estadísticas en `frontend/src/services/statistics.ts`.
+- [x] T029 Crear panel y gráficos accesibles de estadísticas en `frontend/src/pages/StatisticsPage.tsx`.
 
----
+## Fase 7: Validación y aspectos transversales
 
-## Phase 5: User Story 3 - Points, Levels, and Badges Gamification (Priority: P3)
+**Propósito**: completar controles transversales y revisar los criterios de extremo a extremo.
 
-**Goal**: Users earn points upon completing tasks, advance through levels based on total points, and unlock virtual badges upon reaching milestones.
+- [x] T030 [P] Añadir esquemas Zod para todos los endpoints en `backend/src/middleware/validation.ts` y probar entradas válidas/inválidas.
+- [x] T031 [P] Crear la documentación técnica y guía de desarrollo en `backend/README.md` y `frontend/README.md`, enlazando `quickstart.md`.
+- [x] T032 Aplicar limpieza y endurecimiento de cabeceras de seguridad en `backend/src/app.ts` con pruebas de regresión apropiadas.
+- [x] T033 Mantener la suite unitaria y de integración Vitest/Supertest en `backend/tests/unit/` y `backend/tests/integration/`; comprobar umbrales V8 de 80 % en líneas, funciones, declaraciones y ramas de dominio.
+- [x] T034 Ejecutar los escenarios de validación de extremo a extremo descritos en `specs/001-gamified-productivity-app/quickstart.md` mediante pruebas integrales de API y de interfaz.
 
-**Independent Test**: Can be fully tested by completing tasks, verifying idempotent points accumulation, level progression rules, and virtual badge unlocks.
+## Dependencias y orden de ejecución
 
-### Implementation for User Story 3
+### Dependencias de fases
 
-- [ ] T021 [P] [US3] Create Badge and UserBadge models and table schemas in backend/src/models/badge.ts citing `data-model.md` fields (`Badge.id`, `Badge.code`, `Badge.name`, `Badge.description`, `Badge.icon_url`, `UserBadge.id`, `UserBadge.user_id`, `UserBadge.badge_id`, `UserBadge.earned_at`)
-- [ ] T022 [US3] Implement gamification service with idempotent task completion verification, point accrual, level calculation formula (`floor(total_points / 500) + 1`), and badge milestone evaluation in backend/src/services/gamification_service.ts citing `data-model.md` fields (`User.total_points`, `User.current_level`, `Task.completed`, `Task.completed_at`)
-- [ ] T023 [US3] Implement Complete Task endpoint (`POST /api/tasks/:id/complete`) and User Profile endpoint (`GET /api/user/profile`) per `contracts/api.md` in backend/src/api/gamification.ts
-- [ ] T024 [P] [US3] Create frontend gamification service and components for displaying points, level progress bar, and badges in frontend/src/components/GamificationWidget.tsx and frontend/src/components/BadgeList.tsx
-- [ ] T025 [US3] Integrate task completion action with gamification rewards in frontend/src/pages/TaskDashboard.tsx
+- **Preparación (Fase 1)**: sin dependencias; reutilizar la estructura existente.
+- **Fundamentos (Fase 2)**: depende de la preparación y bloquea las historias.
+- **Historias (Fases 3–6)**: dependen de los fundamentos; seguir prioridad P1 → P2 → P3 → P4.
+- **Validación transversal (Fase 7)**: se completa junto con el desarrollo y al terminar las historias; pruebas no se posponen a esta fase.
 
-**Checkpoint**: User Stories 1, 2, and 3 work independently
+### Oportunidades de paralelismo
 
----
+- T003, T004 y T005 pueden avanzar en paralelo tras revisar la configuración existente.
+- T007 y T008 pueden avanzar en paralelo.
+- Dentro de una historia, las pruebas/modelos marcados `[P]` pueden desarrollarse en paralelo solo cuando no compartan archivos en edición.
 
-## Phase 6: User Story 4 - Progress Tracking & Statistics (Priority: P4)
+## Requisitos para marcar tareas completas
 
-**Goal**: Users view daily and weekly statistics showing pending and completed tasks, point gains, and overall productivity progress.
-
-**Independent Test**: Can be fully tested by completing tasks over daily/weekly cycles and verifying statistical summaries and charts.
-
-### Implementation for User Story 4
-
-- [ ] T026 [US4] Implement statistics aggregation service querying task completion timestamps per `data-model.md` StatisticSummary DTO fields (`StatisticSummary.period`, `StatisticSummary.date_start`, `StatisticSummary.date_end`, `StatisticSummary.total_tasks_completed`, `StatisticSummary.total_tasks_pending`, `StatisticSummary.points_earned`, `StatisticSummary.completion_rate`) in backend/src/services/statistics_service.ts
-- [ ] T027 [US4] Implement Get Progress Statistics endpoint (`GET /api/statistics`) per `contracts/api.md` in backend/src/api/statistics.ts
-- [ ] T028 [P] [US4] Create frontend statistics service in frontend/src/services/statistics.ts
-- [ ] T029 [US4] Create frontend progress statistics dashboard and charts in frontend/src/pages/StatisticsPage.tsx
-
-**Checkpoint**: All user stories independently functional
-
----
-
-## Phase 7: Polish & Cross-Cutting Concerns
-
-**Purpose**: Improvements that affect multiple user stories
-
-- [ ] T030 [P] Add comprehensive input validation schemas using Zod or express-validator across all backend endpoints in backend/src/middleware/validation.ts
-- [ ] T031 [P] Update documentation and developer README in backend/README.md and frontend/README.md referencing `quickstart.md`
-- [ ] T032 Code cleanup, refactoring, and security header hardening across backend/src/index.ts
-- [ ] T033 [P] Add unit and integration test suite using Vitest in backend/tests/unit/ and backend/tests/integration/ covering core domain logic
-- [ ] T034 Execute end-to-end validation scenarios per `specs/001-gamified-productivity-app/quickstart.md`
-
----
-
-## Dependencies & Execution Order
-
-### Phase Dependencies
-
-- **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
-- **User Stories (Phase 3+)**: All depend on Foundational phase completion (P1 → P2 → P3 → P4)
-- **Polish (Final Phase)**: Depends on all user stories being complete
-
-### Parallel Opportunities
-
-- T003, T004, T005 in Setup can run in parallel.
-- T007, T008 in Foundational can run in parallel.
-- Within each user story phase, model creation tasks marked `[P]` can run in parallel with API/frontend setup where independent.
+- La prueba correspondiente se escribió antes o junto con la lógica y pasa.
+- Las pruebas de integración verifican contratos, autorización y privacidad donde aplique.
+- La suite de cobertura V8 alcanza al menos 80 % en cada métrica de dominio configurada.
+- No hay cambios en requisitos sin actualizar su artefacto de trazabilidad.
