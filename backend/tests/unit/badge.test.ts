@@ -22,9 +22,14 @@ describe('badge models', () => {
     seedBadgeDefinitions(db);
 
     expect(listBadgeDefinitions(db).map((badge) => badge.code).sort()).toEqual([
+      'CENTURY',
       'FIRST_TASK',
       'FIVE_TASKS_DAY',
       'LEVEL_FIVE',
+      'MASTER',
+      'STREAK',
+      'STUDY',
+      'UNSTOPPABLE',
     ]);
   });
 

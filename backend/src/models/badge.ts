@@ -17,6 +17,11 @@ interface BadgeRow {
 }
 
 const badgeDefinitions = [
+  { code: 'STREAK', name: 'En racha', description: 'Tres días consecutivos con recompensas.', iconUrl: 'streak' },
+  { code: 'STUDY', name: 'Estudiante dedicado', description: 'Diez tareas de Estudio premiadas.', iconUrl: 'study' },
+  { code: 'UNSTOPPABLE', name: 'Imparable', description: 'Veinticinco tareas premiadas.', iconUrl: 'rocket' },
+  { code: 'MASTER', name: 'Maestro de la productividad', description: 'Alcanzaste el nivel 10.', iconUrl: 'master' },
+  { code: 'CENTURY', name: 'Centenario', description: 'Cien tareas premiadas.', iconUrl: 'century' },
   { code: 'FIRST_TASK', name: 'Primer paso', description: 'Completaste tu primera tarea.', iconUrl: 'badge-first-task' },
   { code: 'FIVE_TASKS_DAY', name: 'Día productivo', description: 'Completaste cinco tareas en un día.', iconUrl: 'badge-five-tasks-day' },
   { code: 'LEVEL_FIVE', name: 'Alto rendimiento', description: 'Alcanzaste el nivel 5.', iconUrl: 'badge-level-five' },
