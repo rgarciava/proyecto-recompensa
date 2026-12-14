@@ -1,30 +1,30 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import StatisticsPage from '../src/pages/StatisticsPage';
-import { fetchStatistics } from '../src/services/statistics';
-
-vi.mock('../src/services/statistics', () => ({ fetchStatistics: vi.fn() }));
-
-describe('statistics page', () => {
-  beforeEach(() => {
-    vi.mocked(fetchStatistics).mockImplementation(async (period) => ({
-      period,
-      date_start: '2026-12-14',
-      date_end: '2026-12-20',
-      total_tasks_completed: period === 'daily' ? 2 : 5,
-      total_tasks_pending: 3,
-      points_earned: period === 'daily' ? 100 : 250,
-      completion_rate: 62.5,
-    }));
-  });
-
-  it('shows daily and weekly progress in accessible summaries', async () => {
-    render(<MemoryRouter><StatisticsPage /></MemoryRouter>);
-
-    expect(await screen.findByRole('heading', { name: 'Estadísticas' })).toBeTruthy();
-    expect(await screen.findByText('100 puntos')).toBeTruthy();
-    expect(await screen.findByText('250 puntos')).toBeTruthy();
-    expect(screen.getAllByRole('progressbar')).toHaveLength(2);
-  });
+import { render, screen, fireEvent } from '@testing-library/react';
+import { it, expect, vi } from 'vitest';
+import { apiClient, setAuthSession } from '../src/services/auth';
+import App from '../src/App';
+it('shows weekly, daily and monthly results separately and keeps historical rewards', async () => {
+  const me = {
+    id: 7,
+    username: 'student',
+    email: 'student@example.org',
+    total_points: 50,
+    current_level: 1,
+  };
+  setAuthSession('token', me);
+  window.history.pushState({}, '', '/statistics');
+  vi.spyOn(apiClient, 'get').mockImplementation(async (url) => ({
+    data:
+      url === '/api/tasks'
+        ? []
+        : url === '/api/user/profile'
+          ? { ...me, badges: [] }
+          : { avatar: '🌿', details: {}, rewards: [{ points: 50, earned_at: new Date().toISOString() }] },
+  }));
+  render(<App />);
+  await screen.findByRole('heading', { name: 'Estadísticas' });
+  for (const name of ['Semana', 'Día', 'Mes']) {
+    fireEvent.click(screen.getByText(name));
+    expect(screen.getByRole('img', { name: 'Evolución hasta 50 puntos' })).toBeTruthy();
+    expect(screen.getByText('0 %')).toBeTruthy();
+  }
 });

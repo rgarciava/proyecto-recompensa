@@ -35,7 +35,11 @@ export function useStored<T>(key: string, fallback: T) {
     }
   });
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* Storage disabled */
+    }
   }, [key, value]);
   return [value, set] as const;
 }
@@ -169,6 +173,22 @@ export function useWorkspace() {
   const pending = tasks.filter((t) => !t.completed);
   const reminders = pending.filter((t) => t.due_date && Date.parse(t.due_date) - now.getTime() <= 86400000);
   const streak = runs(data.rewards, today);
+  const previous = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const keys = reminders.map(
+      (t) => t.id + '-' + t.due_date + '-' + (Date.parse(t.due_date!) < now.getTime()),
+    );
+    const added = keys.findIndex((key) => !previous.current?.has(key));
+    if (previous.current && added >= 0 && prefs.notify && !message && !busy) {
+      toast(
+        (Date.parse(reminders[added].due_date!) < now.getTime()
+          ? 'Tarea atrasada · '
+          : 'Vence en las próximas 24 h · ') + reminders[added].title,
+      );
+    }
+    previous.current = new Set(keys);
+  }, [ready, now, tasks, prefs.notify]);
   return {
     prefs,
     setPrefs,

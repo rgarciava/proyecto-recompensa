@@ -33,7 +33,8 @@ export function Editor({ w }: Props) {
   const [active, setActive] = useState(initial.active);
   useEffect(() => {
     const el = modal.current!;
-    el.showModal?.();
+    if (el.showModal) el.showModal();
+    else el.setAttribute('open', '');
     return () => el.close?.();
   }, []);
   const close = () => {
@@ -362,7 +363,12 @@ export default function TaskDashboard({ w }: Props) {
           </div>
         ))}
       </div>
-      {!list.length && <p className="box">No hay tareas aquí. Crea una nueva o limpia los filtros.</p>}
+      {!list.length && (
+        <p className="box empty">
+          <Search />
+          No hay tareas aquí. Crea una nueva o limpia los filtros.
+        </p>
+      )}
     </>
   );
 }
@@ -383,7 +389,12 @@ export function Trash({ w }: Props) {
           </button>
         </div>
       ))}
-      {!w.data.trash.length && <p className="box">La papelera está vacía.</p>}
+      {!w.data.trash.length && (
+        <p className="box empty">
+          <Trash2 />
+          La papelera está vacía. Aquí podrás recuperar tareas eliminadas.
+        </p>
+      )}
     </>
   );
 }
